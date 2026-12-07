@@ -1,0 +1,455 @@
+================================================================================
+
+PROYECTO: XELA STUDIO — PORTAL OFICIAL Y ECOSISTEMA TECNOLÓGICO
+
+SLOGAN / SEO TITLE: Xela Studio | Aplicaciones y Software
+
+AUTOR / PROPIETARIO: Alex Portillo
+
+FECHA DE ESPECIFICACIÓN: Diciembre 2026
+
+HERRAMIENTA DE DESARROLLO: Antigravity (Next.js / React + TypeScript + Tailwind CSS)
+
+================================================================================
+
+
+
+1. OBJETIVO DEL PROYECTO
+
+Construir la plataforma web oficial de "Xela Studio" (identidad de marca: Xela),
+
+un estudio tecnológico moderno, rápido y confiable donde los usuarios puedan:
+
+- Conocer el ecosistema de aplicaciones y software de Xela Studio, y descargar
+
+  los APKs oficiales leyendo dinámicamente la colección `apps_config` de Firebase
+
+  Firestore.
+
+- Crear su cuenta única (Xela ID) e iniciar sesión mediante correo/contraseña o
+
+  Google Sign-In (totalmente funcional en el proyecto `xelaai`).
+
+- Consultar información legal, políticas de privacidad, cookies y términos.
+
+- Contactar directamente con el equipo de Xela Studio para soporte, cotizaciones
+
+  de software a medida o compra de licencias. "si es que necesitas estos datos: correo por "alexanderportillo403@gmail.com" numero de cel o whatsap (+503)6088-4269, sino los necesitas ignoralos"
+
+
+
+2. IDENTIDAD VISUAL Y DISEÑO (UX/UI)
+
+- Nombre de marca: Xela / Xela Studio (usar "Xela Store" o "Catálogo de Apps"
+
+  únicamente para la sección interna de descargas y licencias).
+
+- Estilo: Estudio de software moderno (inspirado en Vercel / Linear), minimalista,
+
+  alto contraste, tipografía limpia (Inter o Geist Sans).
+
+- Paleta de colores: Fondo oscuro profundo (#09090B / #000000), tarjetas en gris
+
+  carbón (#111113) con bordes sutiles (#27272A), texto principal blanco (#FAFAFA)
+
+  y acentos tecnológicos en cian/azul eléctrico (#06B6D4 / #3B82F6).
+
+- Logotipo: Isotipo geométrico "X/A" en blanco y negro (favicon.ico)
+
+  acompañado del texto "Xela Studio".
+
+- Diseño 100% Adaptable (Responsive): Optimizado para celulares, tablets y PC.
+
+- Carga rápida y navegación clara: Barra de navegación superior fija con enlaces
+
+  directos (Inicio, Aplicaciones, Legal, Contacto) y botón destacado de "Xela ID"
+
+  (Iniciar sesión / Mi Cuenta).
+
+- Llamadas a la acción (CTA) visibles: Botones claros para "Descargar APK / Abrir App",
+
+  "Crear Xela ID", "Cotizar Software" y "Contactar por WhatsApp".
+
+
+
+3. CATÁLOGO OFICIAL DE APLICACIONES DE XELA STUDIO (DINÁMICO CON FIRESTORE)
+
+El portal debe mostrar tarjetas interactivas con estado, fecha de lanzamiento,
+
+descripción, badges de plataforma (Web / Android APK) y botones de acción:
+
+
+
+  A) RADIO HOSANNA FM
+
+     - Estado: Disponible (Activo).
+
+     - Fecha de lanzamiento: 17 de noviembre de 2024.
+
+     - Categoría: Streaming de Audio y Radio en Vivo.
+
+     - Descripción: Emisora en línea con transmisión continua, programación
+
+       cristiana y acceso multiplataforma desde navegador y dispositivos móviles.
+
+     - CTA: "Escuchar en Vivo" / "Descargar App"- NO hay, disponible mas adelante.
+
+
+
+  B) DUELO EXTREMO (Marca SEO: Duelix — Duelo Extremo)
+
+     - Estado: Disponible (Activo).
+
+     - Fecha de lanzamiento: 25 de noviembre de 2026.
+
+     - URL Web oficial: https://xela-omega.vercel.app
+
+     - Integración Firestore: Leer en tiempo real el documento `apps_config/duelo_extremo`
+
+       que contiene los campos:
+
+       * `apkUrl` (enlace directo de descarga en GitHub Releases)
+
+       * `latestVersion` (ej. "2.1.1")
+
+       * `forceUpdate` (booleano)
+
+     - Categoría: Videojuego Multijugador / Acción 1v1.
+
+     - Descripción: Juego competitivo de reflejos y combate táctico en tiempo real
+
+       con salas privadas, sistema de ranking, rachas y vinculación con Xela ID.
+
+     - CTAs:
+
+       1. "Jugar en Web" (abre https://xela-omega.vercel.app en nueva pestaña).
+
+       2. "Descargar APK (v{latestVersion})" (descarga directa usando `apkUrl` de Firestore).
+
+
+
+  C) XELARM
+
+     - Estado: Próximamente (En desarrollo).
+
+     - Fecha de lanzamiento oficial: 31 de diciembre de 2026.
+
+     - Categoría: Productividad, Alarmas Inteligentes y Recordatorios Offline/Online.
+
+     - Descripción: Asistente de tiempo todo-en-uno (alarma, cronómetro, calendario
+
+       y recordatorios por lenguaje natural como "el martes 27 de diciembre
+
+       compraré tomates"). Funciona sin internet en Android APK con alertas
+
+       sonoras y vibración personalizada, y sincroniza avisos pendientes en la
+
+       web mediante Xela ID.
+
+     - CTA: "Disponible el 31 Dic 2026" + botón "Notificarme con mi Xela ID"
+
+       (guarda `notifyXelarm: true` en el documento `users/{uid}` del usuario).
+
+
+
+4. CONFIGURACIÓN EXACTA DE FIREBASE Y AUTENTICACIÓN (XELA ID)
+
+Antigravity debe configurar el archivo `src/lib/firebase.ts` utilizando el proyecto
+
+existente `xelaai` donde ya están habilitados Correo/Contraseña, Teléfono y Google:
+
+
+
+```typescript
+
+import { initializeApp, getApps, getApp } from "firebase/app";
+
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+
+import { getFirestore } from "firebase/firestore";
+
+
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyC-NeHPhbDbmcAY0AptKFJFJgYmwILX12k",
+
+  authDomain: "xelaai.firebaseapp.com",
+
+  databaseURL: "https://xelaai-default-rtdb.firebaseio.com",
+
+  projectId: "xelaai",
+
+  storageBucket: "xelaai.firebasestorage.app",
+
+  messagingSenderId: "915956938223",
+
+  appId: "1:915956938223:web:30771d97013d3f5cfc721a"
+
+};
+
+
+
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+export const auth = getAuth(app);
+
+export const googleProvider = new GoogleAuthProvider();
+
+export const db = getFirestore(app);
+
+```
+
+
+
+- Flujo de Autenticación Obligatorio y Funcional:
+
+  1. Registro con Nombre completo, Correo electrónico y Contraseña (`createUserWithEmailAndPassword` + `updateProfile`).
+
+  2. Inicio de sesión con Correo y Contraseña (`signInWithEmailAndPassword`) +
+
+     recuperación de contraseña (`sendPasswordResetEmail`).
+
+  3. Continuar con Google (`signInWithPopup(auth, googleProvider)`):
+
+     * Al iniciar sesión (con Google o Correo), verificar si existe el documento
+
+       `users/{user.uid}` en Firestore.
+
+     * Si NO existe, crearlo con `setDoc` respetando las reglas de seguridad
+
+       (`request.auth.uid == userId`), guardando: `uid`, `displayName`, `email`,
+
+       `photoURL`, `createdAt`, `lastLogin`, `role: "user"`.
+
+     * Si YA existe (por ejemplo, un jugador que ya creó cuenta en Duelo Extremo),
+
+       actualizar únicamente `lastLogin` con `setDoc(..., { merge: true })` para NO
+
+       sobrescribir sus estadísticas, monedas o progreso del juego.
+
+- Panel de Usuario Autenticado ("Mi Xela ID"):
+
+  - Muestra perfil del usuario (foto de Google o avatar con iniciales), correo,
+
+    UID, estado de vinculación con Duelo Extremo y botón para activar aviso de Xelarm.
+
+  - Botón funcional de Cerrar Sesión (`signOut`).
+
+- Manejo claro de errores en español (correo ya en uso, contraseña débil, ventana
+
+  cerrada por el usuario, o aviso si falta autorizar el dominio en Firebase Console).
+
+
+
+5. REGLAS DE FIRESTORE (REFERENCIA Y ACTUALIZACIÓN RECOMENDADA)
+
+Actualmente el proyecto usa estas reglas:
+
+```
+
+rules_version = '2';
+
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+
+      allow read: if request.auth != null;
+
+      allow write: if request.auth != null && request.auth.uid == userId;
+
+    }
+
+    match /rankings/{document=**} {
+
+      allow read: if request.auth != null;
+
+      allow write: if false;
+
+    }
+
+    match /apps_config/{document=**} {
+
+      allow read: if true;
+
+      allow write: if false;
+
+    }
+
+    match /contact_messages/{messageId} {
+
+      allow create: if true;
+
+      allow read, update, delete: if false;
+
+    }
+
+  }
+
+}
+
+```
+
+(Nota: incluir un archivo `firestore.rules` en la raíz del proyecto con esta
+
+regla añadida para `contact_messages` para que cualquier visitante pueda enviar
+
+el formulario de contacto sin necesidad de iniciar sesión).
+
+
+
+6. REQUISITOS LEGALES OBLIGATORIOS (BASE LEGAL ESTRICTA)
+
+Debe existir una sección/páginas dedicadas accesibles desde el footer y desde el
+
+formulario de registro, redactadas en español claro y profesional:
+
+
+
+  6.1. POLÍTICA DE PRIVACIDAD (`/privacidad`)
+
+       - Detalla qué datos personales se recopilan: nombre, correo electrónico,
+
+         teléfono (opcional en formulario de contacto/soporte) e identificador
+
+         de cuenta Xela ID.
+
+       - Finalidad del tratamiento: gestión de cuentas, sincronización entre
+
+         aplicaciones de Xela Studio, soporte técnico y comunicaciones autorizadas.
+
+       - Tiempo de conservación: mientras la cuenta permanezca activa o durante
+
+         el plazo legal necesario para atender consultas.
+
+       - Terceros con los que se comparten datos: infraestructura tecnológica
+
+         estrictamente necesaria (Google Firebase para autenticación/base de
+
+         datos y Vercel para alojamiento web), sin venta de datos a terceros.
+
+       - Derechos del usuario (ARCO): procedimiento claro y directo (correo de
+
+         contacto y opción en perfil) para solicitar acceso, rectificación o
+
+         eliminación total de su cuenta y datos personales.
+
+
+
+  6.2. POLÍTICA DE COOKIES Y BANNER DE CONSENTIMIENTO (`/cookies` + Modal/Banner)
+
+       - Banner de consentimiento obligatorio en la primera visita con opciones
+
+         claras: "Aceptar todas", "Rechazar no esenciales" y "Configurar".
+
+       - Guarda la preferencia en `localStorage` / cookie técnica (`xela_cookie_consent`).
+
+       - Explica las categorías de cookies:
+
+         * Técnicas / Esenciales (siempre activas): necesarias para mantener la
+
+           sesión de Xela ID y la seguridad del sitio.
+
+         * Analíticas (bloqueadas hasta que el usuario acepte): medición anónima
+
+           de visitas y rendimiento de secciones.
+
+         * Publicitarias (bloqueadas por defecto): actualmente no activas o
+
+           sujetas a consentimiento previo explícito.
+
+       - Los scripts de analítica NO deben ejecutarse si el usuario rechaza las
+
+         cookies no esenciales.
+
+
+
+  6.3. AVISO LEGAL Y TÉRMINOS Y CONDICIONES (`/terminos`)
+
+       - Identificación del responsable: Xela Studio, desarrollado y operado
+
+         por Alex Portillo (El Salvador), con canal oficial de contacto.
+
+       - Reglas de uso del portal y de las aplicaciones (Radio Hosanna FM, Duelo
+
+         Extremo, Xelarm), propiedad intelectual de marcas, logos y código.
+
+       - Condiciones comerciales aplicables a servicios o software: proceso de
+
+         cotización, entrega digital, licencias de uso, soporte y política de
+
+         devoluciones/reembolsos para productos o servicios digitales.
+
+
+
+7. SEGURIDAD, CONFIANZA TÉCNICA Y VISIBILIDAD (SEO + ANALÍTICA)
+
+- HTTPS / SSL: Preparado para despliegue en Vercel con certificado SSL automático
+
+  y cabeceras de seguridad (`X-Frame-Options`, `X-Content-Type-Options`,
+
+  `Referrer-Policy`) configuradas en `next.config.ts`.
+
+- Respaldos: Estructura limpia lista para repositorio Git en GitHub con
+
+  despliegue continuo y copias de seguridad automáticas por versión.
+
+- SEO Básico completo:
+
+  * Título principal: `Xela Studio | Aplicaciones y Software`.
+
+  * Metadatos dinámicos y estáticos (`title`, `description`, `keywords`,
+
+    Open Graph y Twitter Cards) para posicionar "Xela Studio", "Xela",
+
+    "Radio Hosanna FM", "Duelo Extremo" y "Xelarm".
+
+  * Archivos `robots.txt` y `sitemap.xml` generados automáticamente.
+
+  * Etiquetas semánticas HTML5 (`<header>`, `<main>`, `<section>`, `<article>`, `<footer>`).
+
+- Analítica Web respetuosa con la privacidad:
+
+  * Integración lista para Google Analytics 4 / Vercel Analytics que se activa
+
+    únicamente cuando el usuario otorga consentimiento en el banner de cookies.
+
+
+
+8. CANALES DE CONTACTO REALES Y FUNCIONALES
+
+- Sección de Contacto (`/contacto` o sección principal) con:
+
+  * Formulario funcional (Nombre, Correo, Teléfono opcional, Asunto/Servicio:
+
+    Soporte App, Cotización Web/App, Compra de Licencia, Otro, y Mensaje) que
+
+    guarda la consulta en la colección `contact_messages` de Firestore con marca
+
+    de tiempo y confirmación visual inmediata al usuario.
+
+  * Correo electrónico oficial visible con botón de "Copiar correo".
+
+  * Botón directo a WhatsApp con mensaje prellenado para atención rápida.
+
+
+
+9. ENTREGABLES QUE DEBE GENERAR ANTIGRAVITY EN LA CARPETA LOCAL DEL PROYECTO
+
+1. Proyecto completo en Next.js (App Router) + TypeScript + Tailwind CSS.
+
+2. Archivo `src/lib/firebase.ts` ya configurado con las credenciales de `xelaai`.
+
+3. Todas las páginas funcionales: `/` (Inicio + Catálogo conectado a `apps_config` + Contacto),
+
+   `/privacidad`, `/cookies`, `/terminos`, y modal/vista de autenticación `Xela ID` + panel de usuario.
+
+4. Banner de consentimiento de cookies con bloqueo real de analítica hasta aceptación.
+
+5. Archivo `firestore.rules` actualizado y configuración `next.config.ts` lista para Vercel,
+
+   junto con `robots.ts` y `sitemap.ts`.
+
+================================================================================
